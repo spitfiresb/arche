@@ -1,7 +1,8 @@
-/* One progress value keeps the reveal and its outline on the same frame. */
-@property --social-open {
+/* The icon's progress along its path. Not inherited, so animating it
+   restyles only the icon. */
+@property --icon-open {
   syntax: "<number>";
-  inherits: true;
+  inherits: false;
   initial-value: 0;
 }
 
@@ -45,10 +46,22 @@ ul.links ul.social-row > li {
 /* The item is just the icon's footprint; the card is revealed as an
    overlay on top of the page, so nothing else shifts */
 ul.links li.li-hover {
-  --social-duration: 1500ms;
-  --social-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* This curve finishes decisively. A long ease-out tail moves the border
+     less than a pixel per frame, which reads as shimmer, not motion. */
+  --social-duration: 900ms;
+  --social-ease: cubic-bezier(0.2, 0.6, 0.5, 1);
+  /* Where the icon lands on the open card, in whole pixels. --snap-x/y are
+     set by home-socials.js and put the open card on the pixel grid. */
+  --logo-x: calc(var(--li-offset, 0px) + 8px + var(--snap-x, 0px));
+  --logo-y: calc(var(--icon) - var(--social-card-height, 260px) + 8px +
+    var(--snap-y, 0px));
   --liw: min(22rem, calc(100vw - 24px));
   position: relative;
+  /* Hold a closing card above its neighbors until it has shut, or the next
+     icon shows through it. jump-both keeps it at the halfway z-index the whole
+     time: over the icons at rest, under a card that is newly hovered. */
+  z-index: 1;
+  transition: z-index var(--social-duration) steps(1, jump-both);
   width: var(--icon);
   height: var(--icon);
 }
@@ -57,7 +70,8 @@ ul.links li.li-hover:hover,
 ul.links li.li-hover:focus-within {
   /* lift the hovered item so its expanding card paints over the links
      and columns below it instead of being covered by them */
-  z-index: 10;
+  z-index: 20;
+  transition: none;
 }
 
 /* On hover the mark travels from its spot in the row onto the top-left
@@ -115,14 +129,16 @@ ul.links li.li-hover:focus-within {
   /* full strength: the marks carry their own white, so any dimming here
      reads as a gray logo against the dark page */
   opacity: 1;
-  transition:
-    transform var(--social-duration) var(--social-ease);
-  transform: translate(0, 0);
+  /* Driven by a number rather than a transform transition: the browser
+     would run that on another thread, out of step with the card's edge. */
+  transition: --icon-open var(--social-duration) var(--social-ease);
+  transform: translate(calc(var(--logo-x) * var(--icon-open)),
+    calc(var(--logo-y) * var(--icon-open)));
+  will-change: transform;
 }
 
-li.li-hover:hover .li-logo,
-li.li-hover:focus-within .li-logo {
-  --logo-x: 0.55em;
+li.li-hover:is(:hover, :focus-within) .li-logo {
+  --icon-open: 1;
 }
 
 /* The LinkedIn card opens the other way: down and to the LEFT, into the
@@ -136,9 +152,8 @@ li.li-hover.opens-left .li-hover-reveal {
   right: 0;
 }
 
-li.li-hover.opens-left:hover .li-logo,
-li.li-hover.opens-left:focus-within .li-logo {
-  --logo-x: -0.55em;
+ul.links li.li-hover.opens-left {
+  --logo-x: calc(var(--snap-x, 0px) - 8px);
 }
 
 /* The reveal is an absolute overlay pinned to the icon, so growing it
@@ -273,6 +288,9 @@ ul.links li.li-hover.gh {
      viewport edge (the card's left edge sits at the octocat, one icon
      plus the row gap right of the text column) */
   --ghw: min(29em, 100vw - 6em, 50vw + 9.5em);
+  --logo-x: calc(var(--gh-offset, 0px) + 6px + var(--snap-x, 0px));
+  --logo-y: calc(var(--icon) - var(--social-card-height, 160px) + 13px +
+    var(--snap-y, 0px));
 }
 
 ul.links li.li-hover.gh:hover .li-hover-reveal,
@@ -408,6 +426,20 @@ ul.links li.li-hover.gh:focus-within .li-hover-reveal {
 .gh-graph-fallback::before {
   content: none;
 }
+/* The live calendar and its total, replacing the empty grid. */
+.gh-arriving {
+  animation: gh-arrive 260ms ease both;
+}
+@keyframes gh-arrive {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gh-arriving {
+    animation: none;
+  }
+}
 
 .gh-month {
   font-size: 9px;
@@ -434,17 +466,8 @@ li.li-hover.gh .li-hover-reveal {
 li.li-hover:not(.opens-left):not(.gh) .li-hover-reveal {
   left: var(--li-offset, 0px);
 }
-li.li-hover:not(.opens-left):not(.gh):hover .li-logo,
-li.li-hover:not(.opens-left):not(.gh):focus-within .li-logo {
-  --logo-x: calc(var(--li-offset, 0px) + 0.55em);
-}
 .gh-head > div {
   flex: none;
-}
-li.li-hover:hover .li-logo[src*="gh-logo"],
-li.li-hover:focus-within .li-logo[src*="gh-logo"] {
-  filter: brightness(0) invert(1);
-  --logo-x: calc(var(--gh-offset, 0px) + 0.45em);
 }
 .li-link:focus-visible,
 .email-link:focus-visible {
@@ -453,6 +476,7 @@ li.li-hover:focus-within .li-logo[src*="gh-logo"] {
   border-radius: 3px;
 }
 @media (prefers-reduced-motion: reduce) {
+  ul.links li.li-hover,
   .li-logo,
   .li-hover-reveal,
   .li-hover-reveal > .li-hover-card {
@@ -462,65 +486,87 @@ li.li-hover:focus-within .li-logo[src*="gh-logo"] {
 
 /* Lay out the content in its final position before revealing it. Only the
    clipping boundary expands from the icon; text, photos and calendar cells
-   stay anchored instead of traveling beneath the moving reveal edge. */
+   stay anchored instead of traveling beneath the moving reveal edge.
+
+   Animate clip-path itself, never an inherited custom property feeding it:
+   that restyles every descendant (370 calendar cells) on every frame. The
+   shadow is a fixed box that fades in, because a filter around the moving
+   edge has to be blurred again on every frame. */
 .home-footer .li-hover-reveal {
-  --social-open: 0;
-  transition: --social-open var(--social-duration) var(--social-ease);
   --preview-border: #38434f;
+  --preview-shadow: rgba(0, 0, 0, 0.6);
   --preview-width: var(--liw, 22rem);
   --preview-height: var(--social-card-height, 260px);
-  --reveal-left: 0px;
-  --reveal-right: calc(100% - var(--icon));
+  --closed-left: 0px;
+  --closed-right: calc(100% - var(--icon));
   top: auto;
   bottom: 0;
   display: block;
   width: var(--preview-width);
   height: var(--preview-height);
+  margin: 0 calc(-1 * var(--snap-x, 0px)) calc(-1 * var(--snap-y, 0px))
+    var(--snap-x, 0px);
   pointer-events: none;
-
-  filter: drop-shadow(0 10px 17px rgba(0, 0, 0, 0.6));
 }
 .home-footer li.li-hover.opens-left .li-hover-reveal {
-  --reveal-left: calc(100% - var(--icon));
-  --reveal-right: 0px;
+  --closed-left: calc(100% - var(--icon));
+  --closed-right: 0px;
 }
 .home-footer li.li-hover.gh .li-hover-reveal {
   --preview-border: #30363d;
   --preview-width: var(--ghw);
   --preview-height: var(--social-card-height, 160px);
 }
+.home-footer .li-hover-reveal::before,
+.home-footer .li-hover-reveal::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 0.6em;
+  pointer-events: none;
+  visibility: hidden;
+}
+.home-footer .li-hover-reveal::before {
+  z-index: -2;
+  box-shadow: 0 10px 34px var(--preview-shadow);
+  opacity: 0;
+  transition:
+    opacity 100ms ease-out,
+    visibility 0s linear 100ms;
+}
+/* The outline is a solid backing one pixel larger than the card on every
+   side. Both clips share one curve, so the hairline tracks the edge. */
+.home-footer .li-hover-reveal::after {
+  z-index: -1;
+  background: var(--preview-border);
+  clip-path: inset(calc(100% - var(--icon)) var(--closed-right) 0px
+    var(--closed-left) round 0.6em);
+  transition:
+    clip-path var(--social-duration) var(--social-ease),
+    visibility 0s linear var(--social-duration);
+}
 .home-footer .li-hover-reveal > .li-hover-card {
   height: 100%;
   pointer-events: auto;
   border-color: transparent;
   box-shadow: none;
-  clip-path: inset(
-    calc((100% - var(--icon)) * (1 - var(--social-open)))
-    calc(var(--reveal-right) * (1 - var(--social-open))) 0
-    calc(var(--reveal-left) * (1 - var(--social-open))) round 0.6em);
-  transition: visibility 0s linear var(--social-duration);
+  clip-path: inset(calc(100% - var(--icon) + 1px)
+    calc(var(--closed-right) + 1px) 1px
+    calc(var(--closed-left) + 1px) round calc(0.6em - 1px));
+  transition:
+    clip-path var(--social-duration) var(--social-ease),
+    visibility 0s linear var(--social-duration);
 }
-/* This empty outline follows the clip's edges. Its dimensions animate
-   independently of the fixed-size content, so no text or images reflow. */
-.home-footer .li-hover-reveal::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: calc(var(--icon) + (100% - var(--icon)) * var(--social-open));
-  height: calc(var(--icon) + (100% - var(--icon)) * var(--social-open));
-  box-sizing: border-box;
-  border: 1px solid var(--preview-border);
-  border-radius: 0.6em;
-  pointer-events: none;
-  visibility: hidden;
-  transition: visibility 0s linear var(--social-duration);
-}
-.home-footer li.li-hover.opens-left .li-hover-reveal::after {
-  left: auto;
-  right: 0;
+.home-footer li.li-hover:is(:hover, :focus-within) .li-hover-reveal::before {
+  opacity: 1;
+  visibility: visible;
+  /* Wait until the card has covered most of the shadow's box. */
+  transition:
+    opacity 700ms ease 250ms,
+    visibility 0s;
 }
 .home-footer li.li-hover:is(:hover, :focus-within) .li-hover-reveal::after {
+  clip-path: inset(0px 0px 0px 0px round 0.6em);
   visibility: visible;
   transition-delay: 0s;
 }
@@ -531,28 +577,18 @@ li.li-hover:focus-within .li-logo[src*="gh-logo"] {
   --preview-border: #d1d9e0;
 }
 .home-footer li.li-hover:is(:hover, :focus-within) .li-hover-reveal {
-  --social-open: 1;
   width: var(--preview-width);
 }
 .home-footer li.li-hover:is(:hover, :focus-within) .li-hover-card {
+  clip-path: inset(1px 1px 1px 1px round calc(0.6em - 1px));
   transition-delay: 0s;
 }
 .light .home-footer .li-hover-reveal {
-  filter: drop-shadow(0 10px 17px rgba(0, 0, 0, 0.14));
+  --preview-shadow: rgba(0, 0, 0, 0.14);
 }
-.home-footer li.li-hover:hover .li-logo,
-.home-footer li.li-hover:focus-within .li-logo {
-  transform: translate(var(--logo-x, 0px),
-    calc(var(--icon) - var(--social-card-height, 260px) + 0.6em));
-}
-.home-footer li.li-hover.gh:hover .li-logo,
-.home-footer li.li-hover.gh:focus-within .li-logo {
-  transform: translate(var(--logo-x, 0px),
-    calc(var(--icon) - var(--social-card-height, 160px) + 0.9em));
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .home-footer .li-hover-reveal,
+  .home-footer .li-hover-reveal::before,
+  .home-footer li.li-hover:is(:hover, :focus-within) .li-hover-reveal::before,
   .home-footer .li-hover-reveal::after,
   .home-footer .li-hover-reveal > .li-hover-card {
     transition: none;

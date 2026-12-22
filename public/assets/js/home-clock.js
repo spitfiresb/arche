@@ -1,11 +1,11 @@
-/* Keep the Bay Area clock on Pacific time, including daylight saving time. */
+/* Keep the New York clock on Eastern time, including daylight saving time. */
 (() => {
   const clock = document.querySelector('.home-local-time');
   const separator = document.querySelector('.home-local-separator');
   if (!clock) return;
 
   const format = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'America/Los_Angeles',
+    timeZone: 'America/New_York',
     hour: '2-digit',
     minute: '2-digit',
     second: '2-digit',

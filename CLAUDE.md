@@ -24,8 +24,8 @@ and HEAD is pushed; otherwise it links to the owner's profile.
 
 ## Current frontend
 
-- `public/index.html` is hand-written: name, Bay Area clock, location/music,
-  four work entries, two featured projects, social previews, and commit footer.
+- `public/index.html` is hand-written: name, New York clock, location/music,
+  five work entries, two featured projects, social previews, and commit footer.
 - Edit `PROJECTS` in `tools/build-work.py`, then run it to regenerate
   `public/projects/index.html`. Commit source and output together.
 - `site.css` contains the shared layout, typography, theme, links, entrance
@@ -35,12 +35,13 @@ and HEAD is pushed; otherwise it links to the owner's profile.
   changed font needs a new filename, not an overwrite.
 - `home-socials.css` / `home-socials.js` implement LinkedIn/GitHub hover previews.
   Footer cards expand upward; on touch, the icons open profiles directly.
-  Profile images use `data-src` and load on hover or keyboard focus. Keep their
-  dimensions to reserve space. The GitHub contribution calendar is fetched on
-  first hover/focus of the social row, never on page load or on touch devices.
+  Profile images use `data-src`. Keep their dimensions to reserve space. They
+  and the GitHub contribution calendar load when the pointer first nears the
+  social row or focus enters it, never on page load or on touch devices. The
+  card opens on the last calendar this browser saw, or an empty grid.
   The email link sits immediately after GitHub.
 - `home-status.css` styles inline location/music, the clock, and commit footer.
-  `pulse.js` renders status and commit age; `home-clock.js` keeps Pacific time.
+  `pulse.js` renders status and commit age; `home-clock.js` keeps Eastern time.
 - `theme.js` restores and switches light/dark mode. `prefetch.js` warms internal
   destinations on pointer hover; navigation uses ordinary browser links.
 - `home-back.css` styles the 404's return-home control.
@@ -58,7 +59,7 @@ location/music refresh every 30 seconds while visible. The API returns
 `{ visits, place, track }`; visitor totals are no longer displayed, but counting
 and storage remain active. `schema.sql` defines hits, place, and spotify.
 
-- Keep `.whereat-line`, `.listening-line`, and hint spans. The location hint is
+- Keep `.whereat-line` (currently commented out), `.listening-line`, and hint spans. The location hint is
   measured against the city text after fonts, status, or layout change.
 - Location/music hints expand on hover; touch screens hide them, along with
   the commit label, because they have no hover to reveal them.
@@ -146,12 +147,26 @@ Things to remember when touching it:
 
 ## The location corner
 
+**Off since December 2026.** The row is commented out in `public/index.html`,
+`/api/pulse` returns `place: null` unless `SHOW_PLACE` is `1`, and the Mac
+reporter is disabled; everything else is still in place. To bring it back, get
+something reliable feeding it, uncomment the row, and set `SHOW_PLACE` in the
+Pages dashboard and `.dev.vars`.
+
 A row in the home page's top-left status group: "Last seen at <venue>". A LaunchAgent on my
 Mac (`tools/where/`) takes a coarse CoreLocation fix every three minutes and
 posts it to `POST /api/where`, which asks OpenStreetMap what's there and
 writes a venue name only if it clears an allowlist. The result rides back on
 the `/api/pulse` response, so the widget costs no extra request, and
 `pulse.js` draws both corners.
+
+`/api/where` also takes `{venue, city}` from an iPhone Shortcuts automation,
+which finds the café in Apple Maps itself, so no coordinate is sent and Overpass
+is never asked. `ALLOW` and `VETO` can't judge a bare name, so the shortcut has to
+stop on home and work Wi-Fi before it sends anything. Boroughs are saved as "New
+York". `tools/test-where.mjs` covers both paths. The Mac's LaunchAgent was disabled
+in December 2026 because Overpass was over capacity; don't re-enable it without a
+`WHERE_MUTE` circle around home.
 
 The reporter has three states, and the middle one is the common one: moved →
 send coordinates and a lookup happens; still in the same place → send

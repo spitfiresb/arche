@@ -34,7 +34,7 @@ for (const fresh of [true, false]) {
         // Older cached clients may still supply a tab ID. It must be ignored.
         body: JSON.stringify({ fresh, tab: '12345678-1234-4234-8234-123456789abc' }),
       }),
-      env: { PULSE_DB: db, PULSE_SALT: 'test-salt' },
+      env: { PULSE_DB: db, PULSE_SALT: 'test-salt', SHOW_PLACE: '1' },
       waitUntil() { assert.fail('Fresh Spotify cache should not refresh'); },
     });
     assert.equal(response.status, 200);
@@ -51,6 +51,17 @@ for (const fresh of [true, false]) {
     }
   });
 }
+
+test('the saved place is withheld unless SHOW_PLACE is on', async () => {
+  const response = await onRequestPost({
+    request: new Request('https://example.com/api/pulse', { method: 'POST' }),
+    env: { PULSE_DB: database(), PULSE_SALT: 'test-salt' },
+    waitUntil() {},
+  });
+  const body = await response.json();
+  assert.equal(body.place, null);
+  assert.equal(body.track.title, 'Song');
+});
 
 test('cross-origin writes remain forbidden', async () => {
   const db = database();
