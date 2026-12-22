@@ -99,6 +99,9 @@ Deployment stamps the commit numbers, timestamp, and link in the footer.
 
 ## The location corner
 
+Off for now: the row is hidden and `/api/pulse` withholds the place unless
+`SHOW_PLACE` is `1`. The code below is kept for when it returns.
+
 The top-left status group says where I was last seen, when that
 somewhere was public. A LaunchAgent on my Mac takes a coarse CoreLocation fix
 every three minutes and posts it to `/api/where`, which asks OpenStreetMap

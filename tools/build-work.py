@@ -7,24 +7,15 @@ import sys
 ROOT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent
 OUT = ROOT / 'public' / 'projects'
 
-PROJECTS = [{'slug': 'unpak',
-  'website': 'https://unpak.ai/',
-  'title': 'Unpak',
-  'desc': 'A platform for mapping company workflows and AI opportunities.',
-  'github': 'https://github.com/spitfiresb/unpak'},
- {'slug': 'notch',
+PROJECTS = [{'slug': 'notch',
   'title': 'Notch',
   'desc': 'A macOS utility that turns your display notch into a workspace.',
   'github': 'https://github.com/spitfiresb/notch'},
-{'slug': 'steward-ai',
+ {'slug': 'steward-ai',
   'title': 'Steward AI',
   'desc': 'A desktop app that helps businesses understand how teams use AI.',
   'devpost': 'https://devpost.com/software/nexhacks',
   'github': 'https://github.com/spitfiresb/steward-ai'},
- {'slug': 'floorsense',
-  'title': 'FloorSense',
-  'desc': 'A computer vision tool for analyzing architectural floorplans.',
-  'github': 'https://github.com/spitfiresb/FloorSense'},
  {'slug': 'ai-sales-agent',
   'title': 'AI Sales Agent',
   'desc': 'A deployed chat agent for querying a distribution company’s ERP.',
@@ -32,11 +23,18 @@ PROJECTS = [{'slug': 'unpak',
  {'slug': 'ag-analytics',
   'title': 'Agricultural Analytics Platform',
   'desc': 'Geospatial analytics used by 1,500+ employees across six states.',
-  'website': 'https://papeagnet.com/'},
+  'github': 'https://github.com/spitfiresb/AgDash'},
+ {'slug': 'unpak',
+  'title': 'Unpak',
+  'desc': 'A platform for mapping company workflows and AI opportunities.'},
  {'slug': 'mimi',
   'title': 'Mimi',
   'desc': 'A private, on-device speech-to-text app for Mac.',
-  'github': 'https://github.com/spitfiresb/mimi'}]
+  'github': 'https://github.com/spitfiresb/mimi'},
+ {'slug': 'floorsense',
+  'title': 'FloorSense',
+  'desc': 'A computer vision tool for analyzing architectural floorplans.',
+  'github': 'https://github.com/spitfiresb/FloorSense'}]
 
 
 def project_item(project, order):

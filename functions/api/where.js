@@ -52,6 +52,10 @@ const NEARBY_M = 50;
 // purpose, and everywhere else the hint simply doesn't exist.
 const AREA_CITIES = ["San Francisco"];
 
+// Apple Maps files New York addresses under the borough. The page says the
+// city, for the same faraway reader the rest of this is written for.
+const BOROUGHS = ["Manhattan", "Brooklyn", "Queens", "Bronx", "The Bronx", "Staten Island"];
+
 // How far to look for a neighbourhood label node. Neighbourhoods in OSM are
 // mostly place=* *nodes* — a pin near the area's centre, not a polygon — so
 // unlike venues there is no geometry to measure to and no is_in to ask;
@@ -235,6 +239,21 @@ export async function onRequestPost({ request, env }) {
       return json({ published: (r.meta?.changes ?? 0) > 0 }, 200);
     }
 
+    // A venue the phone already looked up in Apple Maps. No coordinate is
+    // sent and nothing is asked of Overpass. The checks that keep home and
+    // work off the page run on the phone, before it sends anything: from
+    // here a name is just a name, so ALLOW and VETO have nothing to test.
+    if (body.venue !== undefined) {
+      const venue = placeName(body.venue);
+      if (!venue) return json({ error: "Bad request" }, 400);
+      const town = placeName(body.city);
+      const named = BOROUGHS.includes(town) ? "New York" : town;
+      const city =
+        named && !venue.toLowerCase().includes(named.toLowerCase()) ? named : null;
+      await savePlace(db, venue, city, null);
+      return json({ published: true, label: venue, city, area: null }, 200);
+    }
+
     const lat = Number(body.lat);
     const lon = Number(body.lon);
     if (!Number.isFinite(lat) || !Number.isFinite(lon) ||
@@ -276,23 +295,36 @@ export async function onRequestPost({ request, env }) {
         ? found.area
         : null;
 
-    await db
-      .prepare(
-        `INSERT INTO place (id, label, city, area, seen)
-           VALUES (1, ?1, ?2, ?3, unixepoch())
-           ON CONFLICT(id) DO UPDATE SET label = excluded.label,
-                                         city  = excluded.city,
-                                         area  = excluded.area,
-                                         seen  = excluded.seen`,
-      )
-      .bind(venue, city, area)
-      .run();
+    await savePlace(db, venue, city, area);
 
     return json({ published: true, label: venue, city, area }, 200);
   } catch (error) {
     console.error("Where Error:", error);
     return json({ error: "Internal Server Error" }, 500);
   }
+}
+
+function savePlace(db, venue, city, area) {
+  return db
+    .prepare(
+      `INSERT INTO place (id, label, city, area, seen)
+         VALUES (1, ?1, ?2, ?3, unixepoch())
+         ON CONFLICT(id) DO UPDATE SET label = excluded.label,
+                                       city  = excluded.city,
+                                       area  = excluded.area,
+                                       seen  = excluded.seen`,
+    )
+    .bind(venue, city, area)
+    .run();
+}
+
+// One line of plain text, or null. A name longer than this is a shortcut
+// sending the wrong field (a whole address, say), so refuse it rather than
+// publish a trimmed piece of something nobody meant to send.
+function placeName(value) {
+  if (typeof value !== "string") return null;
+  const name = value.replace(/[\s\p{Cc}]+/gu, " ").trim();
+  return name && name.length <= 80 ? name : null;
 }
 
 // Coordinate in, venue name out. The only place coordinates are ever used,

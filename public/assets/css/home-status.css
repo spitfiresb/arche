@@ -288,7 +288,7 @@ body.home .home-footer .elsewhere {
   justify-content: center;
 }
 
-/* Bay Area time stays independent of the visitor's own time zone. */
+/* New York time stays independent of the visitor's own time zone. */
 .home-local-meta {
   color: var(--muted);
   font-size: 0.75rem;

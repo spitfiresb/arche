@@ -37,7 +37,7 @@
       "image": "https://zsaeed.com/assets/img/li-avatar.webp",
       "homeLocation": {
         "@type": "Place",
-        "name": "San Francisco Bay Area"
+        "name": "New York City"
       },
       "alumniOf": {
         "@type": "CollegeOrUniversity",
@@ -72,7 +72,7 @@
 <link rel="preload" href="/assets/fonts/HankenGrotesk-Variable.f1a70e8b.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/assets/js/theme.js?v=theme-crossfade"></script>
 <link rel="stylesheet" href="/assets/css/site.css?v=woff2">
-<link rel="stylesheet" href="/assets/css/home-socials.css?v=smooth-previews">
+<link rel="stylesheet" href="/assets/css/home-socials.css?v=calendar-early">
 <link rel="stylesheet" href="/assets/css/home-status.css?v=touch-hints">
 <script src="/assets/js/prefetch.js"></script>
 </head>
@@ -81,11 +81,12 @@
     <article class="bio page-reveal" style="--reveal-order: 0">
       <header>
         <h1>Zain Saeed</h1>
-        <p class="home-local-meta">Bay Area, CA<span class="home-local-separator" aria-hidden="true" hidden> · </span><time class="home-local-time" aria-label="Current time in the San Francisco Bay Area" hidden></time></p>
+        <p class="home-local-meta">New York, NY<span class="home-local-separator" aria-hidden="true" hidden> · </span><time class="home-local-time" aria-label="Current time in New York" hidden></time></p>
       </header>
 
       <aside class="home-status" aria-label="Live site status">
         <div class="home-presence">
+          <!-- "Last seen" is off for now. Uncomment to bring it back; see The location corner in CLAUDE.md.
           <aside class="whereat" hidden>
             <span class="whereat-line">
               <svg class="whereat-pin" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
@@ -95,7 +96,7 @@
             </span>
             <span class="whereat-hint"></span>
           </aside>
-
+          -->
           <aside class="listening" hidden>
             <span class="listening-line">
               <svg class="listening-note" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
@@ -116,7 +117,8 @@
       <section class="work page-reveal" style="--reveal-order: 1" aria-labelledby="work-heading">
         <h2 id="work-heading">Work</h2>
         <ul class="experience-list">
-          <li><a class="experience-link animated-link" href="https://unpak.ai/" target="_blank" rel="noopener">Founding Product Engineer @ <span class="organization-link"><span class="work-organization link-label">Unpak</span><span class="link-arrow" aria-hidden="true">↗</span></span></a></li>
+          <li><a class="experience-link animated-link" href="https://www.kobaltlabs.com/" target="_blank" rel="noopener">Deployment Strategist @ <span class="organization-link"><span class="work-organization link-label">Kobalt Labs</span><span class="link-arrow" aria-hidden="true">↗</span></span></a></li>
+          <li><span class="experience-link">Founding Product Engineer @ <span class="work-organization">Unpak</span></span></li>
           <li><a class="experience-link animated-link" href="https://www.trimble.com/" target="_blank" rel="noopener">Data/ML Engineer @ <span class="organization-link"><span class="work-organization link-label">Trimble</span><span class="link-arrow" aria-hidden="true">↗</span></span></a></li>
           <li><a class="experience-link animated-link" href="https://www.expertflow.com/" target="_blank" rel="noopener">Data Engineer @ <span class="organization-link"><span class="work-organization link-label">Expertflow</span><span class="link-arrow" aria-hidden="true">↗</span></span></a></li>
           <li><a class="experience-link animated-link" href="https://www.uoregon.edu/" target="_blank" rel="noopener">Undergraduate Research Assistant @ <span class="organization-link"><span class="work-organization link-label">University of Oregon</span><span class="link-arrow" aria-hidden="true">↗</span></span></a></li>
@@ -150,7 +152,7 @@
     </div>
 
     <nav class="project-actions page-reveal" style="--reveal-order: 3" aria-label="More projects">
-        <a class="view-all-projects animated-link" href="/projects/"><span class="link-label">View All Projects</span><span class="link-arrow" aria-hidden="true">↗</span></a>
+        <a class="view-all-projects animated-link" href="/projects/"><span class="link-label">View All Projects</span></a>
     </nav>
 
     <footer class="home-footer page-reveal" style="--reveal-order: 4">
@@ -164,12 +166,12 @@
               <div class="li-hover-reveal">
                 <div class="li-hover-card li-card" aria-hidden="true">
                   <div class="li-card-inner">
-                    <img class="li-banner" data-src="/assets/img/li-banner.webp" width="704" height="176" decoding="async" alt="">
-                    <img class="li-avatar" data-src="/assets/img/li-avatar.webp" width="216" height="216" decoding="async" alt="">
+                    <img class="li-banner" data-src="/assets/img/li-banner.webp?v=new-york" width="704" height="176" decoding="async" alt="">
+                    <img class="li-avatar" data-src="/assets/img/li-avatar.webp?v=new-york" width="216" height="216" decoding="async" alt="">
                     <div class="li-info">
                       <p class="li-name">Zain Saeed</p>
-                      <p class="li-headline">CS &amp; Data Science</p>
-                      <p class="li-meta">San Francisco Bay Area</p>
+                      <p class="li-headline">Deployment Strategist @ Kobalt Labs</p>
+                      <p class="li-meta">New York City Metropolitan Area</p>
                       <p class="li-connections">500+ connections</p>
                     </div>
                   </div>
@@ -218,7 +220,7 @@
     </footer>
   </main>
   <script src="/assets/js/pulse.js?v=count-once" defer></script>
-  <script src="/assets/js/home-socials.js?v=hover-load" defer></script>
-  <script src="/assets/js/home-clock.js?v=lowercase" defer></script>
+  <script src="/assets/js/home-socials.js?v=calendar-early" defer></script>
+  <script src="/assets/js/home-clock.js?v=new-york" defer></script>
 </body>
 </html>

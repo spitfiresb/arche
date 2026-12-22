@@ -105,7 +105,10 @@ export async function onRequestPost({ request, env, waitUntil }) {
     // Age in seconds rather than a timestamp, so the browser has nothing to
     // reconcile against its own clock and no date to mis-parse — and so the
     // wording around it stays a rendering decision.
-    const place = row
+    //
+    // Withheld unless SHOW_PLACE is "1". The row is off the home page for now,
+    // and a place nobody displays shouldn't still be readable from here.
+    const place = env.SHOW_PLACE === "1" && row
       ? { label: row.label, city: row.city || null, area: row.area || null,
           ago: row.ago < PLACE_AGE_TTL ? Math.max(row.ago, 0) : null }
       : null;
